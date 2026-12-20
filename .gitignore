@@ -1,0 +1,4 @@
+*.smx
+/plugins/
+/dist/
+/sm/

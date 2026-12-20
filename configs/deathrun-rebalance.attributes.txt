@@ -1,0 +1,75 @@
+"deathrun_rebalance_attributes"
+{
+	// Each block clamps one attribute on a runner's weapons, wearables and player, 0.5 s after
+	// they get their loadout and again at round start. Only attributes the multiplier plugin
+	// added at runtime are touched; an item's own stock stats are left alone. "min" and "max"
+	// are optional. Names come from TF2's items_game.txt. Reload with sm_drrebalance_reload.
+
+	// x1000: +2500% jump height while active. Jumps over whole trap sections.
+	"increased jump height from weapon"
+	{
+		"max"	"1.0"
+	}
+	// x1000: up to +30000% walk speed. Traps are timed for stock speeds (240 to 400).
+	"move speed bonus"
+	{
+		"max"	"1.0"
+	}
+	// x1000: +1000% self knockback. Turns any self-damage into a launch.
+	"self dmg push force increased"
+	{
+		"max"	"1.0"
+	}
+	// x1000: +500 seconds of shield charge. One charge crosses a map.
+	"charge time increased"
+	{
+		"max"	"0.0"
+	}
+	// x1000: +10000% turning while charging. Steers a charge around every trap.
+	"mult charge turn control"
+	{
+		"max"	"1.0"
+	}
+	// x1000: +30 seconds of uber. dr_rebalance_invuln_cap is the backstop.
+	"uber duration bonus"
+	{
+		"max"	"0.0"
+	}
+	// x1000: up to +10000 health per second. Out-heals damage-over-time traps.
+	"health regen"
+	{
+		"max"	"0.0"
+	}
+	// x1000: cancels fall damage. Drop traps stop working.
+	"cancel falling damage"
+	{
+		"max"	"0.0"
+	}
+	// x1000: 1000x airblast force. Throws Death out of the trap booth.
+	"airblast pushback scale"
+	{
+		"max"	"1.0"
+	}
+	"airblast vertical pushback scale"
+	{
+		"max"	"1.0"
+	}
+	// x1000: 100x to 1000x melee range. Melee-only maps (dr_horrors, dr_industrial, dr_sawmill,
+	// dr_woods) need runners to reach Death on foot.
+	"melee range multiplier"
+	{
+		"max"	"1.0"
+	}
+	// x1000: launches the target up (or slams it down) by thousands of units per hit.
+	"apply z velocity on damage"
+	{
+		"min"	"0.0"
+		"max"	"0.0"
+	}
+	// x1000: launches the target along the attacker's aim by thousands of units per hit.
+	"apply look velocity on damage"
+	{
+		"min"	"0.0"
+		"max"	"0.0"
+	}
+}
