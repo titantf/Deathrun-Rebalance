@@ -137,6 +137,10 @@ float g_InvulnSince[MAXPLAYERS + 1];
 int g_ShieldCharges[MAXPLAYERS + 1];
 int g_RunnersAtStart;
 
+// The last runner who hurt Death, and the tick of that hit.
+int g_DeathHitBy;
+int g_DeathHitTick;
+
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
 {
 	if (GetEngineVersion() != Engine_TF2)
@@ -196,6 +200,7 @@ public void OnPluginStart()
 	HookEvent("post_inventory_application", Event_Inventory);
 	HookEvent("teamplay_round_start", Event_RoundStart, EventHookMode_PostNoCopy);
 	HookEvent("arena_round_start", Event_ArenaRoundStart, EventHookMode_PostNoCopy);
+	HookEvent("player_death", Event_PlayerDeath, EventHookMode_Pre);
 
 	RegConsoleCmd("sm_drrebalance", Command_Status, "Shows whether the Deathrun rebalance is on and Death's damage limits.");
 	RegAdminCmd("sm_drrebalance_reload", Command_Reload, ADMFLAG_CONFIG, "Reloads the Deathrun Rebalance attribute file.");
@@ -363,6 +368,26 @@ public void Event_ArenaRoundStart(Event event, const char[] name, bool dontBroad
 	CreateTimer(0.5, Timer_RoundRules, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
+// titan.tf's VS Saxton Hale for Deathrun names Death as the killer of everybody, so that traps score for
+// Death. When a runner kills Death it does so too: Death "killed" itself and the runner got nothing.
+// This plugin loads after it, so this hook runs after its hook and gives the kill back.
+public Action Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast)
+{
+	int userid = event.GetInt("userid");
+	int victim = GetClientOfUserId(userid);
+	if (victim < 1 || event.GetInt("attacker") != userid || GetClientTeam(victim) != ActivatorTeam())
+	{
+		return Plugin_Continue;
+	}
+	int killer = GetClientOfUserId(g_DeathHitBy);
+	if (killer < 1 || killer == victim || g_DeathHitTick != GetGameTickCount())
+	{
+		return Plugin_Continue; // Death's own fault: a fall, a trap or suicide
+	}
+	event.SetInt("attacker", g_DeathHitBy);
+	return Plugin_Changed;
+}
+
 public void Event_Inventory(Event event, const char[] name, bool dontBroadcast)
 {
 	int userid = event.GetInt("userid");
@@ -528,12 +553,18 @@ public Action Hook_PlayerDamageAlive(int victim, int &attacker, int &inflictor, 
 {
 	bool preSet = g_PreDamageSet[victim];
 	g_PreDamageSet[victim] = false;
+
+	int victimTeam = GetClientTeam(victim);
+	if (victimTeam == ActivatorTeam() && attacker != victim && IsClientIndex(attacker))
+	{
+		g_DeathHitBy = GetClientUserId(attacker);
+		g_DeathHitTick = GetGameTickCount();
+	}
 	if (!IsActive())
 	{
 		return Plugin_Continue;
 	}
 
-	int victimTeam = GetClientTeam(victim);
 	if (victimTeam == ActivatorTeam())
 	{
 		if (attacker == victim || !IsClientIndex(attacker) || GetClientTeam(attacker) != RunnerTeam())
