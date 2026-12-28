@@ -12,8 +12,8 @@
 	  - Traps, fall damage and Death's own hits grow with a runner's multiplied health and ignore most
 	    multiplied resistance, so a x1000 runner can't tank a trap that kills a normal runner.
 	  - Runner self-damage from explosions no longer pushes them (no rocket or sticky jumps over
-	    traps), invulnerability (uber, Bonk) is capped at its stock length, shield charges are
-	    limited per round, and breakable walls and props take stock damage again.
+	    traps), invulnerability (uber, Bonk) is capped at its stock length, shield charges
+	    and cloaks are limited per round, and breakable walls and props take stock damage again.
 	  - Multiplied mobility attributes (jump height, move speed, charge length, airblast force,
 	    melee range...) are clamped back to stock values from configs/deathrun-rebalance.attributes.txt.
 	  - Death is kept melee-only and its melee only lands within stock reach.
@@ -43,6 +43,8 @@
 
 #define ATTRIBUTE_ROOT "deathrun_rebalance_attributes"
 #define NO_LIMIT 999999999.0
+#define INVIS_WATCH_SLOT 4
+#define DEAD_RINGER 59
 
 // TF2Attributes (FlaminSarge). Declared here instead of including tf2attributes.inc so the
 // attribute names can be passed as const strings; the plugin runs without it.
@@ -117,6 +119,7 @@ ConVar g_cvResistFloor;
 ConVar g_cvInvulnCap;
 ConVar g_cvBlockBlastJump;
 ConVar g_cvShieldCharges;
+ConVar g_cvCloaks;
 ConVar g_cvWorldDamageScale;
 ConVar g_cvAttributes;
 ConVar g_cvAttributeFile;
@@ -135,6 +138,7 @@ float g_Budget[MAXPLAYERS + 1];
 float g_BudgetTime[MAXPLAYERS + 1];
 float g_InvulnSince[MAXPLAYERS + 1];
 int g_ShieldCharges[MAXPLAYERS + 1];
+int g_Cloaks[MAXPLAYERS + 1];
 int g_RunnersAtStart;
 
 // The last runner who hurt Death, and the tick of that hit.
@@ -188,6 +192,7 @@ public void OnPluginStart()
 	g_cvInvulnCap = CreateConVar("dr_rebalance_invuln_cap", "8.0", "Seconds a runner can stay UberCharged or Bonked before it is removed (stock uber and Bonk last 8). 0 = no cap.", _, true, 0.0);
 	g_cvBlockBlastJump = CreateConVar("dr_rebalance_block_blast_jump", "1", "1 = a runner's own explosions don't push them (no rocket, sticky or detonator jumps).", _, true, 0.0, true, 1.0);
 	g_cvShieldCharges = CreateConVar("dr_rebalance_shield_charges", "2", "Demoman shield charges a runner gets per round. 0 = unlimited.", _, true, 0.0);
+	g_cvCloaks = CreateConVar("dr_rebalance_cloaks", "1", "Times a runner Spy can cloak per round. The Dead Ringer is not counted. 0 = unlimited.", _, true, 0.0);
 	g_cvWorldDamageScale = CreateConVar("dr_rebalance_world_damage_scale", "0", "Runner damage to breakable walls, glass and props is multiplied by this. 0 = 1 / weapon multiplier (stock damage), 1 = unchanged.", _, true, 0.0);
 
 	g_cvAttributes = CreateConVar("dr_rebalance_attributes", "1", "1 = clamp runner weapon attributes with the attribute file (needs TF2Attributes).", _, true, 0.0, true, 1.0);
@@ -259,6 +264,7 @@ void ResetClient(int client)
 	g_BudgetTime[client] = 0.0;
 	g_InvulnSince[client] = 0.0;
 	g_ShieldCharges[client] = 0;
+	g_Cloaks[client] = 0;
 }
 
 void FindMultiplierConVars()
@@ -843,7 +849,7 @@ void HookWorldEntities()
 }
 
 /* ---------------------------------------------------------------------------------------------
-	Invulnerability and shield charges
+	Invulnerability, shield charges and cloaks
 --------------------------------------------------------------------------------------------- */
 
 public Action Timer_Invuln(Handle timer)
@@ -922,8 +928,13 @@ void RemoveInvuln(int client)
 
 public void TF2_OnConditionAdded(int client, TFCond condition)
 {
-	if (condition != TFCond_Charging || !IsClientIndex(client) || GetClientTeam(client) != RunnerTeam())
+	if ((condition != TFCond_Charging && condition != TFCond_Cloaked) || !IsClientIndex(client) || GetClientTeam(client) != RunnerTeam())
 	{
+		return;
+	}
+	if (condition == TFCond_Cloaked)
+	{
+		CountCloak(client);
 		return;
 	}
 	int limit = g_cvShieldCharges.IntValue;
@@ -948,6 +959,40 @@ public void Frame_StopCharge(any userid)
 	TF2_RemoveCondition(client, TFCond_Charging);
 	SetEntPropFloat(client, Prop_Send, "m_flChargeMeter", 0.0);
 	PrintCenterText(client, "Shield charges are limited to %d per round.", g_cvShieldCharges.IntValue);
+}
+
+// titan.tf's Deathrun plugin tells a Spy "Cloaks Left: 1" at round start, but it only counts while the
+// round state is "running", which an arena round never is, so nothing held Spies to it.
+void CountCloak(int client)
+{
+	int limit = g_cvCloaks.IntValue;
+	if (limit <= 0 || !IsActive() || HasDeadRinger(client))
+	{
+		return;
+	}
+	g_Cloaks[client]++;
+	if (g_Cloaks[client] > limit)
+	{
+		RequestFrame(Frame_StopCloak, GetClientUserId(client));
+	}
+}
+
+bool HasDeadRinger(int client)
+{
+	int watch = GetPlayerWeaponSlot(client, INVIS_WATCH_SLOT);
+	return watch != -1 && GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex") == DEAD_RINGER;
+}
+
+public void Frame_StopCloak(any userid)
+{
+	int client = GetClientOfUserId(userid);
+	if (client == 0 || !IsPlayerAlive(client))
+	{
+		return;
+	}
+	TF2_RemoveCondition(client, TFCond_Cloaked);
+	SetEntPropFloat(client, Prop_Send, "m_flCloakMeter", 0.0);
+	PrintCenterText(client, "Cloaks are limited to %d per round.", g_cvCloaks.IntValue);
 }
 
 /* ---------------------------------------------------------------------------------------------

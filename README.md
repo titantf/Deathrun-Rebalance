@@ -29,7 +29,7 @@ Sister repos: [Weapon-Multipliers](https://github.com/titantf/Weapon-Multipliers
 
 **Traps still kill.** Damage from traps, falls and Death's hits on runners is multiplied by how far the runner's health is above their class's stock health. A Soldier with 5200 health from x1000 items takes 26 times the damage, so a trap that kills a stock 200-health Soldier kills them too. Stock overheal (up to 1.5x) doesn't count; multiplied overheal does. The same damage also ignores resistance beyond 50%, so x1000 "95% blast resistance" can't shrug off an explosion trap.
 
-**No skipping.** A runner's own explosions still hurt but no longer push them, which stops rocket, sticky and detonator jumps however much the weapons multiply self-knockback (titan.tf also runs `norocketjump_v2`; this covers the multiplied cases it misses). Demoman shields get 2 charges per round. ÜberCharge and Bonk are removed after 8 seconds, and a Medi Gun still releasing at that point is drained. The attribute file clamps multiplied jump height, move speed, charge length and steering, über length, regeneration, fall-damage immunity, airblast force, melee range and knockback-on-hit back to stock.
+**No skipping.** A runner's own explosions still hurt but no longer push them, which stops rocket, sticky and detonator jumps however much the weapons multiply self-knockback (titan.tf also runs `norocketjump_v2`; this covers the multiplied cases it misses). Demoman shields get 2 charges per round and a Spy can cloak once (the Dead Ringer is not counted). ÜberCharge and Bonk are removed after 8 seconds, and a Medi Gun still releasing at that point is drained. The attribute file clamps multiplied jump height, move speed, charge length and steering, über length, regeneration, fall-damage immunity, airblast force, melee range and knockback-on-hit back to stock.
 
 **Shortcuts hold.** Runner damage to breakable walls, glass, physics props and bombs is divided by the weapon multiplier, so a breakable that takes a few stock rockets still does.
 
@@ -83,6 +83,7 @@ Set these in `cfg/sourcemod/plugin.deathrun-rebalance.cfg`. Values are the ones 
 | `dr_rebalance_invuln_cap` | `8.0` | Über and Bonk end after 8 seconds, their stock length. x1000 adds 30 seconds of über, enough to walk through every trap. |
 | `dr_rebalance_block_blast_jump` | `1` | No blast jumps for runners. Deathrun maps assume runners walk, and titan.tf already runs `norocketjump_v2` for the stock case. |
 | `dr_rebalance_shield_charges` | `2` | Two shield charges a round, the limit titan.tf's old Deathrun plugin used. |
+| `dr_rebalance_cloaks` | `1` | One cloak a round, the number titan.tf's Deathrun plugin tells Spies at round start but never enforced. Dead Ringers are not counted. |
 | `dr_rebalance_world_damage_scale` | `0` | Runner damage to breakables is divided by the multiplier (x1000 deals 1/1000), putting it back at stock. |
 | `dr_rebalance_attributes` | `1` | Clamp runner weapon attributes with the attribute file. |
 | `dr_rebalance_attribute_file` | `configs/deathrun-rebalance.attributes.txt` | The clamp file, relative to `addons/sourcemod`. |
