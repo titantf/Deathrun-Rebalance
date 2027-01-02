@@ -120,6 +120,7 @@ The build checks that the attribute file parses and that the shipped cfg lists e
 - **VS Saxton Hale** by the VSH authors (Rainbolt Dash, FlaminSarge and others): titan.tf's Deathrun runs a VSH build where Death is Hale. This plugin reads Hale's health through VSH's natives when it is there.
 - **TF2Attributes** by FlaminSarge, used for the attribute clamps when it is loaded.
 - **TF2x10 / TF2x1000** by the 50DKP team, the multipliers this balances against.
+- Everybody who helped is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Licence
 
