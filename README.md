@@ -1,3 +1,5 @@
+<p align="center"><a href="https://titan.tf"><img src=".github/banner.webp" alt="Deathrun Rebalance: RED runners dodge saw blades while Death watches on Turbine" width="100%" /></a></p>
+
 # Deathrun Rebalance
 
 A SourceMod plugin for Team Fortress 2 that makes titan.tf's Deathrun mode work with multiplied weapons ([TF2x10, x100 and x1000](https://github.com/titantf/Weapon-Multipliers)). The runners keep their boosted weapons. Death and the traps keep their teeth.
@@ -120,6 +122,7 @@ The build checks that the attribute file parses and that the shipped cfg lists e
 - **VS Saxton Hale** by the VSH authors (Rainbolt Dash, FlaminSarge and others): titan.tf's Deathrun runs a VSH build where Death is Hale. This plugin reads Hale's health through VSH's natives when it is there.
 - **TF2Attributes** by FlaminSarge, used for the attribute clamps when it is loaded.
 - **TF2x10 / TF2x1000** by the 50DKP team, the multipliers this balances against.
+- The banner is made from the game's own models and the map Turbine.
 - Everybody who helped is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Licence
